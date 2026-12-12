@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>斗地主 3D · Three.js</title>
+  <link rel="stylesheet" href="styles.css?v=20261212163216" />
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div class="scene-shade"></div>
+
+  <div class="hud">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">斗</div>
+        <div class="brand-text">
+          <h1>斗地主 <span>3D</span></h1>
+          <p>THREE.JS · 单机对战</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><em>底分</em><b id="stat-base">1</b></div>
+        <i class="divider"></i>
+        <div class="stat"><em>倍数</em><b id="stat-multi">×1</b></div>
+        <i class="divider"></i>
+        <div class="stat"><em>积分</em><b id="stat-score">0</b></div>
+      </div>
+
+      <div class="tools">
+        <button class="icon-btn" id="btn-sound" title="音效开关">♪</button>
+        <button class="icon-btn" id="btn-rules">规则</button>
+        <button class="icon-btn" id="btn-restart">重开</button>
+      </div>
+    </header>
+
+    <!-- 左侧 AI -->
+    <section class="seat seat-right" id="seat-1">
+      <div class="seat-card">
+        <div class="seat-avatar">🌿</div>
+        <div class="seat-info">
+          <b id="name-1">小满</b>
+          <span class="role" id="role-1">待定</span>
+        </div>
+        <div class="seat-count"><span id="count-1">17</span><i>张</i></div>
+      </div>
+      <div class="bubble" id="bubble-1"></div>
+      <i class="cd-chip" id="cd-1"><b>20</b></i>
+    </section>
+
+    <!-- 右侧 AI -->
+    <section class="seat seat-left" id="seat-2">
+      <div class="seat-card">
+        <div class="seat-avatar">🎋</div>
+        <div class="seat-info">
+          <b id="name-2">阿竹</b>
+          <span class="role" id="role-2">待定</span>
+        </div>
+        <div class="seat-count"><span id="count-2">17</span><i>张</i></div>
+      </div>
+      <div class="bubble" id="bubble-2"></div>
+      <i class="cd-chip" id="cd-2"><b>20</b></i>
+    </section>
+
+    <!-- 自己 -->
+    <section class="me-panel" id="me-panel">
+      <div class="seat-card">
+        <div class="seat-avatar me">🀄</div>
+        <div class="seat-info">
+          <b id="my-name">你</b>
+          <span class="role" id="my-role">待定</span>
+        </div>
+        <div class="seat-count"><span id="my-count">17</span><i>张</i></div>
+      </div>
+      <div class="bubble" id="bubble-0"></div>
+      <i class="cd-chip" id="cd-0"><b>20</b></i>
+    </section>
+
+    <!-- 操作区 -->
+    <div class="tip" id="tip"></div>
+
+    <div class="action-bar" id="action-bar">
+      <button class="btn ghost" id="btn-pass">不出</button>
+      <button class="btn ghost" id="btn-hint">提 示</button>
+      <button class="btn primary" id="btn-play">出 牌</button>
+    </div>
+
+    <div class="bid-bar" id="bid-bar">
+      <button class="btn ghost" id="btn-nobid">不 叫</button>
+      <button class="btn primary" id="btn-bid">叫地主</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+
+  <!-- 开始界面 -->
+  <div class="overlay show" id="start">
+    <div class="start-inner">
+      <p class="eyebrow">THREE.JS · WEBGL TABLE</p>
+      <h1 class="start-title">斗地主<span>3D</span></h1>
+      <p class="start-sub">一副牌，一张桌子，两位 AI 牌友。</p>
+      <button class="btn primary big" id="btn-start">开 始 牌 局</button>
+      <div class="start-meta">
+        <span>17 张手牌</span><i></i><span>叫地主</span><i></i><span>炸弹翻倍</span>
+      </div>
+    </div>
+    <p class="start-foot">全程本地运行 · 无需联网 · 支持鼠标操作</p>
+  </div>
+
+  <!-- 结算 -->
+  <div class="overlay" id="result">
+    <div class="result-card">
+      <p class="result-kicker">ROUND OVER</p>
+      <h2 class="result-title win" id="result-title">胜 利</h2>
+      <p class="result-sub" id="result-sub"></p>
+      <div class="result-score">
+        <span class="result-delta win" id="result-delta">+2</span>
+        <span class="result-multi" id="result-multi">倍数 ×1</span>
+      </div>
+      <div class="result-rows" id="result-rows"></div>
+      <div class="result-actions">
+        <button class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <!-- 规则 -->
+  <div class="overlay" id="rules">
+    <div class="rules-card">
+      <p class="result-kicker">HOW TO PLAY</p>
+      <h2>玩法速览</h2>
+      <div class="rules-grid">
+        <div><b>叫地主</b><span>轮流叫地主，先叫者当地主并拿 3 张底牌；三家都不叫则重新发牌。</span></div>
+        <div><b>出牌</b><span>点击手牌选中，再点「出牌」。上家出牌时可以选择「不出」。</span></div>
+        <div><b>牌型</b><span>单张、对子、三张、三带一/二、顺子（≥5）、连对（≥3 对）、飞机、四带二、炸弹、王炸。</span></div>
+        <div><b>大小</b><span>同牌型比点数；炸弹压普通牌，王炸最大。每出一个炸弹/王炸，倍数翻倍。</span></div>
+        <div><b>胜负</b><span>地主先出完牌则地主胜，任一农民先出完则农民胜。地主输赢双倍计分。</span></div>
+        <div><b>提示</b><span>点「提示」会依次选出可出的牌，再点「出牌」确认。</span></div>
+      </div>
+      <button class="btn primary" id="btn-rules-close">知 道 了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.__errors = [];
+  window.addEventListener('error', (e) => {
+    window.__errors.push(`${e.message} @${(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}`);
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    window.__errors.push(`promise: ${(e.reason && e.reason.message) || e.reason}`);
+  });
+</script>
+<script src="game.js?v=20261212163216"></script>
+</body>
+</html>
+
+

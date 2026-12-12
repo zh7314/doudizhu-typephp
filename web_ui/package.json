@@ -1,0 +1,19 @@
+{
+  "name": "doudizhu-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three.js 3D 斗地主（单机 + AI）",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node --test test/rules.test.js",
+    "serve": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
