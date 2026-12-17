@@ -170,14 +170,14 @@ CORS 走**路由前**中间件（`CorsMiddleware`），所以 `OPTIONS` 预检�
 
 另有一个**已实现但未注册**的方法：`TestController::param()`，是 `{id:\d+}` → `int $id` 参数注入的示例，目前只被 `Support\SelfCheck` 直接调用。
 
-## 4. 依赖服务：MySQL 8.0 / Redis 7
+## 4. 依赖服务：目前仅启用 Redis 7
 
-`app` 通过 `depends_on`（`condition: service_healthy`）等这两个服务健康后再起，`docker compose up -d` 会一起拉起，不用额外 `--profile`。
+> 现状（2026-12-17）：`app` 通过 `depends_on`（`condition: service_healthy`）只等 **`redis`** 健康后再起，`docker compose up -d` 只会拉起 `redis`；`mysql80` 在 `docker-compose.yml` 中已整块注释，默认不启动，需要 `/api/test/admin` 数据链路时再取消注释启用。
 
 | 服务 | 镜像 | 宿主端口 | 容器内地址 | 卷 | 用途 |
 |---|---|---|---|---|---|
-| `mysql80` | `mysql:8.0` | 3306 | `mysql80:3306` | `typephp-skeleton-mysql80` | `/api/test/admin`；root/root；库 `typephp_test` |
-| `redis` | `redis:7-alpine` | 6379 | `redis:6379` | `typephp-skeleton-redis` | SSE/WS 跨副本中继（`sse:relay` / `ws:relay`）、缓存、session |
+| `redis` | `redis:7-alpine` | 6379 | `redis:6379` | `ddz-redis` | SSE/WS 跨副本中继（`sse:relay` / `ws:relay`）、缓存、session |
+| `mysql80`（已注释停用） | `mysql:8.0` | 3306 | `mysql80:3306` | `ddz-mysql80` | `/api/test/admin`；root/root；库 `typephp_test` |
 
 **服务名不能改**：`config/Database.php` 的 `host` 是 `mysql80`、`config/Redis.php` 的 `HOST` 是 `redis`，容器内靠服务名解析（不是 `127.0.0.1`）。要改端口用环境变量 `MYSQL80_PORT` / `REDIS_PORT`（只影响宿主映射，容器内仍是 3306/6379）。
 
@@ -185,14 +185,14 @@ CORS 走**路由前**中间件（`CorsMiddleware`），所以 `OPTIONS` 预检�
 
 ```bash
 docker compose down
-docker volume rm typephp-skeleton-mysql80     # ⚠️ 会丢库里所有数据
+docker volume rm ddz-mysql80     # ⚠️ 会丢库里所有数据
 docker compose up -d
 ```
 
 **验证命令**
 
 ```bash
-# 种子数据（16 行，中文显示要带 --default-character-set=utf8mb4）
+# 种子数据（启用 mysql80 后；16 行，中文显示要带 --default-character-set=utf8mb4）
 MSYS_NO_PATHCONV=1 docker compose exec -T mysql80 \
   mysql --default-character-set=utf8mb4 -uroot -proot \
   -e "SELECT COUNT(*) FROM typephp_test.admin;"

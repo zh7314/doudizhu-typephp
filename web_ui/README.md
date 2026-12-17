@@ -1,19 +1,21 @@
 # 斗地主 3D
 
-浏览器里直接开局的 3D 斗地主：你一个人，对面两位 AI 牌友。纯前端、无后端、断网也能玩。
+浏览器里直接开局的 3D 斗地主：单机模式你一个人对阵两位 AI 牌友（纯前端、断网也能玩），联机模式三位真人通过服务端权威同步对战。
 
 ![对局界面](screenshots/play.png)
 
 ## 快速开始
 
-**方式一：双击 `index.html`**。打包产物 `dist/game.js` 是 IIFE 格式，`file://` 下可直接运行，不需要任何服务器（推荐 Edge / Chrome）。
+**单机**：双击 `index.html`。打包产物 `dist/game.js` 是 IIFE 格式，`file://` 下可直接运行，不需要任何服务器（推荐 Edge / Chrome）。
 
-**方式二：本地服务器**
+**本地服务器**
 
 ```bash
 npm install
-npm run serve      # http://localhost:5173
+npm run serve      # http://localhost:5173（仅单机）
 ```
+
+**联机对战**：需要后端（`../ddz-typephp`）已启动，并访问 **http://localhost:9501/**（同源 `/ws`）。首页点「联机对战」→ 输入昵称进入大厅 → 新建一局或输入 6 位房码加入，满 3 人自动开局。也可带参数调试：`?api=http://localhost:9501&ws=ws://localhost:9501/ws`。
 
 ## 玩法
 
@@ -25,6 +27,7 @@ npm run serve      # http://localhost:5173
 ## 特性
 
 - **3D 牌桌**：绒面圆桌 + 金色桌沿 + 程序化生成的花色圆环，RoomEnvironment 环境光反射，浮尘粒子，阴影。
+- **联机对战**：WebSocket 建连（取票 → `auth.login` → 请求/响应配对），建房/房码加入、座位与准备、满 3 人自动开局、叫分/出牌倒计时与超时托管、断线自动重连与牌局恢复（`ddz.sync`）、实时 RTT 延迟角标；服务端权威判牌，前端只渲染状态与播放动画。
 - **程序化卡牌**：54 张牌面全部 Canvas 绘制（角标、大号点数、花色、金色内框、纸纹噪点），牌背为红色暗纹金徽，小王／大王竖排 JOKER 版式。
 - **完整动画**：发牌飞行、底牌翻开、选牌上浮、出牌抛物线、摊牌、结算撒花；补充补间库，缓动可调。
 - **完整规则**：单、对、三、三带一、三带二、顺子、连对、飞机、飞机带单、飞机带两对、四带二、四带两对、炸弹、王炸，比较与拆牌枚举都在 `src/rules.js` 里，有单元测试。
@@ -64,7 +67,9 @@ styles.css          全部样式
 build.mjs           esbuild 打包脚本
 server.mjs          本地静态服务器
 src/
-  main.js           游戏主控：发牌、叫地主、回合、结算、布局
+  main.js           游戏主控：发牌、叫地主、回合、结算、布局（单机 + 联机事件桥接）
+  lobby.js          联机大厅：建房 / 房码加入 / 座位准备 / 大厅列表 / 延迟角标
+  net.js            联机网络层：取票 → WS 建连 → 鉴权 → 请求响应配对 → 心跳测延迟 → 自动重连
   rules.js          牌型判定、比较、合法走法枚举
   ai.js             出牌与叫地主 AI
   stage.js          3D 场景：牌桌、灯光、环境、相机
@@ -93,14 +98,33 @@ dist/game.js        打包产物（已提交，双击即可玩）
 
 ## 界面预览
 
-| 开始 | 对局 | 结算 |
-| --- | --- | --- |
-| ![开始页](screenshots/start.png) | ![对局](screenshots/play.png) | ![结算页](screenshots/result.png) |
+**开始页**
+
+![开始页](screenshots/start.png)
+
+**对局**
+
+![对局](screenshots/play.png)
+
+**结算页**
+
+![结算页](screenshots/result.png)
+
+**规则**
 
 ![规则](screenshots/rules.png)
+
+**联机大厅**
+
+![联机大厅](screenshots/lobby.png)
+
+**联机对局**
+
+![联机对局](screenshots/online.png)
 
 ## 说明
 
 - AI 是启发式估值（估算剩余手数 + 拆牌惩罚），不是搜索型算法，强度约为「会算牌的普通玩家」。
-- 没有联网对战、没有账号系统；积分只存在本地浏览器。
+- 联机模式依赖 `ddz-typephp` 后端（HTTP + WebSocket 同端口 9501），同一浏览器开多个标签页即可本地三人测试（`uid` 按标签页隔离）。
+- 没有账号系统；单机积分只存在本地浏览器。
 - 声音由 WebAudio 实时合成，没有音频文件；默认开启，可在右上角关闭。
